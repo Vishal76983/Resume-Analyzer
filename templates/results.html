@@ -1,0 +1,396 @@
+{% extends "base.html" %}
+
+{% block title %}{{ analysis.candidate.name }} – Analysis Results | ResumeIQ{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="dashboard-banner">
+    <div>
+      <div style="font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255,255,255,0.75); margin-bottom: 4px;">
+        Resume Analysis Report
+      </div>
+      <h1 class="banner-name">{{ analysis.candidate.name }}</h1>
+      <div class="banner-meta">
+        {% if analysis.candidate.email %}<span>✉ {{ analysis.candidate.email }}</span>{% endif %}
+        {% if analysis.candidate.phone %}<span>☎ {{ analysis.candidate.phone }}</span>{% endif %}
+        {% if analysis.candidate.location %}<span>📍 {{ analysis.candidate.location }}</span>{% endif %}
+        {% if analysis.file_meta.original_filename %}
+          <span>📄 {{ analysis.file_meta.original_filename }} ({{ analysis.file_meta.file_type }}, {{ analysis.file_meta.file_size_kb }} KB)</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="banner-stats">
+      <div class="banner-stat-box">
+        <div class="banner-stat-label">Top Role Match</div>
+        <div class="banner-stat-value">{{ analysis.metrics.top_match_percentage }}%</div>
+        <div style="font-size: 0.8rem; color: rgba(255,255,255,0.85);">{{ analysis.metrics.top_role }}</div>
+      </div>
+      <div class="banner-stat-box">
+        <div class="banner-stat-label">Resume Score</div>
+        <div class="banner-stat-value">{{ analysis.metrics.completeness_score }}%</div>
+        <div style="font-size: 0.8rem; color: rgba(255,255,255,0.85);">{{ analysis.metrics.total_skills }} Skills Extracted</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 22px;">
+    <div style="font-size: 0.88rem; color: var(--text-muted);">
+      Analyzed on {{ analysis.created_at_formatted or 'Just now' }}
+    </div>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+      <a href="{{ url_for('analyze') }}" class="btn btn-primary btn-sm">Analyze Another Resume</a>
+      <a href="{{ url_for('history') }}" class="btn btn-secondary btn-sm">View History</a>
+      <button type="button" onclick="window.print()" class="btn btn-secondary btn-sm">Print Report</button>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+    <!-- 1. Candidate Overview -->
+    <section class="card span-2">
+      <div class="card-title-row">
+        <h2 class="card-title">
+          <span class="icon-box">👤</span>
+          1. Candidate Overview
+        </h2>
+        <span class="pill pill-indigo">Completeness: {{ analysis.metrics.completeness_score }}%</span>
+      </div>
+
+      {% if analysis.candidate.summary %}
+        <p style="margin: 0 0 18px; color: var(--text-secondary);">{{ analysis.candidate.summary }}</p>
+      {% endif %}
+
+      <div class="overview-subgrid">
+        <div>
+          <div class="sub-heading">Contact &amp; Profile</div>
+          <div class="info-block" style="margin-bottom: 16px;">
+            <div style="display: grid; gap: 6px; font-size: 0.92rem;">
+              <div><strong>Name:</strong> {{ analysis.candidate.name }}</div>
+              <div><strong>Email:</strong> {{ analysis.candidate.email or 'Not provided' }}</div>
+              <div><strong>Phone:</strong> {{ analysis.candidate.phone or 'Not provided' }}</div>
+              {% if analysis.candidate.location %}
+                <div><strong>Location:</strong> {{ analysis.candidate.location }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="sub-heading">Education</div>
+          <div class="info-list">
+            {% if analysis.candidate.education %}
+              {% for edu in analysis.candidate.education %}
+                <div class="info-block">
+                  <div class="info-block-title">{{ edu.degree or 'Academic Qualification' }}</div>
+                  <div class="info-block-sub">
+                    {{ edu.institution or 'Institution' }}
+                    {% if edu.year %} · {{ edu.year }}{% endif %}
+                    {% if edu.gpa_or_score %} · {{ edu.gpa_or_score }}{% endif %}
+                  </div>
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="info-block"><span class="info-block-sub">No education details detected.</span></div>
+            {% endif %}
+          </div>
+
+          {% if analysis.candidate.certifications %}
+            <div class="sub-heading" style="margin-top: 18px;">Existing Certifications</div>
+            <div class="info-list">
+              {% for cert in analysis.candidate.certifications %}
+                <div class="info-block">
+                  <div class="info-block-title">{{ cert.name }}</div>
+                  <div class="info-block-sub">{{ cert.issuer }}{% if cert.year %} · {{ cert.year }}{% endif %}</div>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+
+        <div>
+          <div class="sub-heading">Work Experience</div>
+          <div class="info-list" style="margin-bottom: 18px;">
+            {% if analysis.candidate.work_experience %}
+              {% for exp in analysis.candidate.work_experience %}
+                <div class="info-block">
+                  <div class="info-block-title">{{ exp.role or 'Role' }}</div>
+                  <div class="info-block-sub">
+                    {{ exp.company or 'Organization' }}{% if exp.duration %} · {{ exp.duration }}{% endif %}
+                  </div>
+                  {% if exp.highlights %}
+                    <ul class="clean-list" style="margin-top: 8px; font-size: 0.87rem;">
+                      {% for item in exp.highlights[:4] %}
+                        <li>{{ item }}</li>
+                      {% endfor %}
+                    </ul>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="info-block"><span class="info-block-sub">No formal work experience listed (fresher / project-focused profile).</span></div>
+            {% endif %}
+          </div>
+
+          <div class="sub-heading">Projects</div>
+          <div class="info-list">
+            {% if analysis.candidate.projects %}
+              {% for proj in analysis.candidate.projects %}
+                <div class="info-block">
+                  <div class="info-block-title">{{ proj.title or 'Project' }}</div>
+                  {% if proj.description %}
+                    <div class="info-block-body">{{ proj.description }}</div>
+                  {% endif %}
+                  {% if proj.technologies %}
+                    <div class="pill-group" style="margin-top: 10px;">
+                      {% for tech in proj.technologies %}
+                        <span class="pill pill-indigo">{{ tech }}</span>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="info-block"><span class="info-block-sub">No projects detected on resume.</span></div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Skills Analysis -->
+    <section class="card span-2">
+      <div class="card-title-row">
+        <h2 class="card-title">
+          <span class="icon-box">⚡</span>
+          2. Skills Analysis
+        </h2>
+        <span class="pill pill-purple">{{ analysis.skills.total_skills }} Unique Skills Categorized (Pandas)</span>
+      </div>
+
+      <div class="overview-subgrid">
+        <div>
+          <div class="sub-heading">Programming Languages</div>
+          <div class="pill-group" style="margin-bottom: 16px;">
+            {% if analysis.skills.programming_languages %}
+              {% for skill in analysis.skills.programming_languages %}
+                <span class="pill pill-indigo">{{ skill }}</span>
+              {% endfor %}
+            {% else %}
+              <span style="font-size: 0.9rem; color: var(--text-muted);">None detected</span>
+            {% endif %}
+          </div>
+
+          <div class="sub-heading">Technical Skills</div>
+          <div class="pill-group" style="margin-bottom: 16px;">
+            {% if analysis.skills.technical_skills %}
+              {% for skill in analysis.skills.technical_skills %}
+                <span class="pill pill-purple">{{ skill }}</span>
+              {% endfor %}
+            {% else %}
+              <span style="font-size: 0.9rem; color: var(--text-muted);">None detected</span>
+            {% endif %}
+          </div>
+
+          <div class="sub-heading">Tools &amp; Technologies</div>
+          <div class="pill-group" style="margin-bottom: 16px;">
+            {% if analysis.skills.tools_and_technologies %}
+              {% for skill in analysis.skills.tools_and_technologies %}
+                <span class="pill">{{ skill }}</span>
+              {% endfor %}
+            {% else %}
+              <span style="font-size: 0.9rem; color: var(--text-muted);">None detected</span>
+            {% endif %}
+          </div>
+
+          {% if analysis.skills.soft_skills %}
+            <div class="sub-heading">Soft Skills</div>
+            <div class="pill-group">
+              {% for skill in analysis.skills.soft_skills %}
+                <span class="pill pill-success">{{ skill }}</span>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+
+        <div>
+          <div class="sub-heading">Skills Grouped by Category</div>
+          {% if analysis.skills.category_stats %}
+            {% for stat in analysis.skills.category_stats %}
+              <div class="category-row">
+                <div class="category-row-head">
+                  <span>{{ stat.category }}</span>
+                  <span>{{ stat.count }} ({{ stat.percentage }}%)</span>
+                </div>
+                <div class="progress-track" style="margin-bottom: 8px;">
+                  <div class="progress-fill" data-progress="{{ stat.percentage }}" style="width: 0%;"></div>
+                </div>
+                <div class="pill-group">
+                  {% for s in analysis.skills.by_category.get(stat.category, []) %}
+                    <span class="pill" style="font-size: 0.78rem; padding: 3px 9px;">{{ s }}</span>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="info-block"><span class="info-block-sub">No skills available for categorization.</span></div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Resume Strengths -->
+    <section class="card">
+      <div class="card-title-row">
+        <h2 class="card-title">
+          <span class="icon-box" style="background: var(--success-bg); color: var(--success-text);">✓</span>
+          3. Resume Strengths
+        </h2>
+      </div>
+      {% if analysis.strengths %}
+        <ul class="clean-list">
+          {% for item in analysis.strengths %}
+            <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p style="margin: 0; color: var(--text-muted);">No specific strengths extracted.</p>
+      {% endif %}
+    </section>
+
+    <!-- 4. Areas for Improvement -->
+    <section class="card">
+      <div class="card-title-row">
+        <h2 class="card-title">
+          <span class="icon-box" style="background: var(--warning-bg); color: var(--warning-text);">!</span>
+          4. Areas for Improvement
+        </h2>
+      </div>
+
+      {% if analysis.improvements.missing_skills %}
+        <div class="sub-heading">Missing High-Impact Skills</div>
+        <div class="pill-group" style="margin-bottom: 16px;">
+          {% for skill in analysis.improvements.missing_skills %}
+            <span class="pill pill-warning">{{ skill }}</span>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if analysis.improvements.weak_sections %}
+        <div class="sub-heading">Weak or Missing Sections</div>
+        <ul class="clean-list" style="margin-bottom: 16px;">
+          {% for weak in analysis.improvements.weak_sections %}
+            <li>{{ weak }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      <div class="sub-heading">Actionable Suggestions</div>
+      {% if analysis.improvements.suggestions %}
+        <ul class="clean-list">
+          {% for tip in analysis.improvements.suggestions %}
+            <li>{{ tip }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p style="margin: 0; color: var(--text-muted);">No additional suggestions generated.</p>
+      {% endif %}
+    </section>
+
+    <!-- 5. Recommended Job Roles -->
+    <section class="card span-2">
+      <div class="card-title-row">
+        <h2 class="card-title">
+          <span class="icon-box">💼</span>
+          5. Recommended Job Roles
+        </h2>
+        <span class="pill pill-indigo">NumPy Weighted Skill Match</span>
+      </div>
+
+      <div class="roles-grid">
+        {% for role in analysis.recommended_roles %}
+          <article class="role-card">
+            <div class="role-header">
+              <h3 class="role-title">{{ role.job_title }}</h3>
+              <span class="match-badge">{{ role.match_percentage }}% Match</span>
+            </div>
+
+            <div class="progress-track">
+              <div class="progress-fill" data-progress="{{ role.match_percentage }}" style="width: 0%;"></div>
+            </div>
+
+            <p style="margin: 0; font-size: 0.9rem; color: var(--text-secondary);">
+              {{ role.explanation }}
+            </p>
+
+            <div>
+              <div class="sub-heading" style="margin: 4px 0 6px;">Matching Skills ({{ role.matching_skills|length }})</div>
+              <div class="pill-group">
+                {% if role.matching_skills %}
+                  {% for s in role.matching_skills %}
+                    <span class="pill pill-success">{{ s }}</span>
+                  {% endfor %}
+                {% else %}
+                  <span style="font-size: 0.85rem; color: var(--text-muted);">None matched directly</span>
+                {% endif %}
+              </div>
+            </div>
+
+            <div>
+              <div class="sub-heading" style="margin: 4px 0 6px;">Missing Skills ({{ role.missing_skills|length }})</div>
+              <div class="pill-group">
+                {% if role.missing_skills %}
+                  {% for s in role.missing_skills %}
+                    <span class="pill pill-danger">{{ s }}</span>
+                  {% endfor %}
+                {% else %}
+                  <span class="pill pill-success">All benchmark skills covered!</span>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- 6. Recommended Certifications -->
+    <section class="card span-2">
+      <div class="card-title-row">
+        <h2 class="card-title">
+          <span class="icon-box">🎓</span>
+          6. Recommended Certifications
+        </h2>
+        <span class="pill pill-purple">Career Growth Path</span>
+      </div>
+
+      {% if analysis.recommended_certifications %}
+        <div class="certs-grid">
+          {% for cert in analysis.recommended_certifications %}
+            <article class="cert-card">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+                  <h3 style="margin: 0; font-size: 1.02rem; color: var(--navy-900);">{{ cert.certification_name }}</h3>
+                  <span class="pill pill-indigo" style="white-space: nowrap;">{{ cert.related_skill }}</span>
+                </div>
+                {% if cert.provider %}
+                  <div style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 8px;">Provider: {{ cert.provider }}</div>
+                {% endif %}
+                <p style="margin: 0; font-size: 0.9rem; color: var(--text-secondary);">
+                  {{ cert.reason }}
+                </p>
+              </div>
+
+              {% if cert.official_url %}
+                <div>
+                  <a href="{{ cert.official_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+                    Official Course / Cert Page ↗
+                  </a>
+                </div>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="margin: 0; color: var(--text-muted);">No certification recommendations were generated.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

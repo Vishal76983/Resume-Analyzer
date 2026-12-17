@@ -1,0 +1,27 @@
+# Environment & Secrets
+.env
+*.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Uploaded Resumes & Database
+uploads/*
+!uploads/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+database/*.db
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.pytest_cache/

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="resumeiqGrad" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E3A8A"/>
+      <stop offset="55%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="12" fill="url(#resumeiqGrad)"/>
+  <path d="M16 12.5H27.5L33 18V33.5C33 34.88 31.88 36 30.5 36H16C14.62 36 13.5 34.88 13.5 33.5V15C13.5 13.62 14.62 12.5 16 12.5Z" fill="white" fill-opacity="0.16" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M27 12.5V18.5H33" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M18 23H28.5M18 27.5H25.5M18 32H22.5" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="33.5" cy="31.5" r="5.5" fill="#10B981" stroke="white" stroke-width="1.8"/>
+  <path d="M31.3 31.5L32.8 33L35.8 30" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}ResumeIQ – AI Resume Analyzer{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <div class="container hero-grid">
+    <div>
+      <div class="hero-eyebrow">
+        <span>Powered by Google Gemini AI + Pandas &amp; NumPy</span>
+      </div>
+      <h1 class="hero-title">
+        Analyze Your Resume. <span>Discover Your Career Potential.</span>
+      </h1>
+      <p class="hero-subtitle">
+        Upload your PDF or DOCX resume to extract structured skills, uncover resume strengths and gaps,
+        match with top-fit job roles using real skill-coverage analytics, and get personalized certification recommendations.
+      </p>
+      <div class="hero-actions">
+        <a href="{{ url_for('analyze') }}" class="btn btn-primary">
+          Upload Resume
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"></path>
+            <path d="m12 5 7 7-7 7"></path>
+          </svg>
+        </a>
+        <a href="{{ url_for('history') }}" class="btn btn-secondary">View Analysis History</a>
+      </div>
+      <div class="hero-trust">
+        <span class="hero-trust-item">✓ PDF &amp; DOCX Support</span>
+        <span class="hero-trust-item">✓ Deterministic Skill Scoring</span>
+        <span class="hero-trust-item">✓ Local SQLite History</span>
+      </div>
+    </div>
+
+    <div class="hero-preview" aria-label="Sample analysis overview">
+      <div class="preview-header">
+        <div>
+          <div style="font-weight: 700; color: var(--navy-900);">Career Readiness Snapshot</div>
+          <div style="font-size: 0.84rem; color: var(--text-muted);">Structured AI + Data Analytics Output</div>
+        </div>
+        <span class="pill pill-purple">Live Pipeline</span>
+      </div>
+
+      <div class="preview-metric-grid">
+        <div class="preview-stat">
+          <div class="preview-stat-label">Top Role Match</div>
+          <div class="preview-stat-value">87.5%</div>
+          <div style="font-size: 0.82rem; color: var(--text-secondary);">Backend Developer</div>
+        </div>
+        <div class="preview-stat">
+          <div class="preview-stat-label">Skills Categorized</div>
+          <div class="preview-stat-value">18+</div>
+          <div style="font-size: 0.82rem; color: var(--text-secondary);">Grouped via Pandas</div>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px;">
+          <span>Skill Coverage Vector (NumPy)</span>
+          <span style="color: var(--indigo-600);">Matched 7 / 8 Core Skills</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width: 87.5%;"></div>
+        </div>
+      </div>
+
+      <div class="pill-group">
+        <span class="pill pill-success">Python</span>
+        <span class="pill pill-success">Flask</span>
+        <span class="pill pill-success">SQL</span>
+        <span class="pill pill-success">Pandas</span>
+        <span class="pill pill-warning">+ Docker (Gap)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Everything You Need to Evaluate Your Resume</h2>
+      <p class="section-subtitle">
+        Four intelligent analysis engines working together to turn unstructured documents into clear career guidance.
+      </p>
+    </div>
+
+    <div class="features-grid">
+      <article class="card card-hover">
+        <div class="feature-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+        </div>
+        <h3 class="feature-title">AI Resume Analysis</h3>
+        <p class="feature-desc">
+          Parses PDF and DOCX resumes and leverages Google Gemini to extract education, projects, experience, strengths, and weak sections.
+        </p>
+      </article>
+
+      <article class="card card-hover">
+        <div class="feature-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+        </div>
+        <h3 class="feature-title">Skill Extraction</h3>
+        <p class="feature-desc">
+          Normalizes and categorizes programming languages, frameworks, tools, and soft skills into structured Pandas datasets.
+        </p>
+      </article>
+
+      <article class="card card-hover">
+        <div class="feature-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+        </div>
+        <h3 class="feature-title">Job Role Recommendations</h3>
+        <p class="feature-desc">
+          Compares your extracted skills against industry role benchmarks with NumPy to calculate accurate match percentages and missing skills.
+        </p>
+      </article>
+
+      <article class="card card-hover">
+        <div class="feature-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="6"></circle>
+            <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path>
+          </svg>
+        </div>
+        <h3 class="feature-title">Certification Recommendations</h3>
+        <p class="feature-desc">
+          Suggests targeted certifications and official learning paths tailored to close your specific skill gaps and accelerate growth.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="section" style="padding-top: 12px;">
+  <div class="container">
+    <div class="about-panel">
+      <div class="section-header" style="margin-bottom: 12px;">
+        <h2 class="section-title">How ResumeIQ Works</h2>
+        <p class="section-subtitle">
+          Built on a transparent, end-to-end Python pipeline combining document parsing, generative AI, and quantitative data processing.
+        </p>
+      </div>
+
+      <div class="workflow-grid">
+        <div class="workflow-step">
+          <div class="step-badge">1</div>
+          <h4 style="margin: 0 0 6px; color: var(--navy-900);">Text Extraction</h4>
+          <p style="margin: 0; font-size: 0.9rem; color: var(--text-secondary);">
+            PyMuPDF and python-docx extract clean text from uploaded PDF and DOCX resumes, then delete the temporary file.
+          </p>
+        </div>
+
+        <div class="workflow-step">
+          <div class="step-badge">2</div>
+          <h4 style="margin: 0 0 6px; color: var(--navy-900);">Gemini Structured AI</h4>
+          <p style="margin: 0; font-size: 0.9rem; color: var(--text-secondary);">
+            The official Google Gen AI SDK returns schema-validated JSON containing candidate details, skills, strengths, and role ideas.
+          </p>
+        </div>
+
+        <div class="workflow-step">
+          <div class="step-badge">3</div>
+          <h4 style="margin: 0 0 6px; color: var(--navy-900);">Pandas &amp; NumPy Scoring</h4>
+          <p style="margin: 0; font-size: 0.9rem; color: var(--text-secondary);">
+            Skills are deduplicated and categorized in DataFrames while NumPy computes weighted role match percentages.
+          </p>
+        </div>
+
+        <div class="workflow-step">
+          <div class="step-badge">4</div>
+          <h4 style="margin: 0 0 6px; color: var(--navy-900);">Dashboard &amp; History</h4>
+          <p style="margin: 0; font-size: 0.9rem; color: var(--text-secondary);">
+            Explore interactive results cards and revisit or manage past analyses saved automatically in SQLite.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
